@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tn.esprit.autoloc.exception.BusinessRuleException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -30,12 +32,15 @@ public class GlobalExceptionHandler {
         return badRequest(ex);
     }
 
+    /** Bean Validation sur le corps de la requête : une erreur par champ, regroupées dans la propriété "erreurs". */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleInvalidBody(MethodArgumentNotValidException ex) {
-        String detail = ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getField() + " : " + e.getDefaultMessage())
-                .collect(Collectors.joining(", "));
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        Map<String, String> erreurs = new LinkedHashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                .forEach(e -> erreurs.merge(e.getField(), e.getDefaultMessage(), (a, b) -> a + " ; " + b));
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Données invalides");
+        problem.setProperty("erreurs", erreurs);
+        return problem;
     }
 
     /** Validation déclenchée au commit (flush) : la ConstraintViolationException est encapsulée. */

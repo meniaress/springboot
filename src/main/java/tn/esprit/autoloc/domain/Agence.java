@@ -24,8 +24,8 @@ public class Agence {
     private String adresse;
     private String telephone;
 
-    /** Côté inverse - aucune cascade : un véhicule survit à son agence. */
-    @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
+    /** Côté inverse - PERSIST : un véhicule ajouté à l'agence est enregistré avec elle ; pas de REMOVE, il survit à son agence. */
+    @OneToMany(mappedBy = "agence", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @JsonIgnoreProperties("agence")
     private List<Vehicule> vehicules = new ArrayList<>();

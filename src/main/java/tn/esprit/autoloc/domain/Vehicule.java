@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -48,6 +49,11 @@ public class Vehicule {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @JsonIgnoreProperties("vehicule")
     private List<Maintenance> maintenances = new ArrayList<>();
+
+    /** Côté inverse - aucune cascade : l'historique des réservations est conservé. Jamais exposé en JSON. */
+    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Reservation> reservations = new ArrayList<>();
 
     /** Côté propriétaire ManyToMany (table vehicule_equipement) - Set, aucune cascade. */
     @ManyToMany(fetch = FetchType.LAZY)
